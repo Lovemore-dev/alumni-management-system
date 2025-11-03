@@ -1,0 +1,13 @@
+<h3>Your mentees</h3>
+{% if approved_mentees %}
+<ul class="list-group">
+  {% for req in approved_mentees %}
+    <li class="list-group-item">
+      {{ req.student.get_full_name|default:req.student.username }}
+      <small class="text-muted">Approved on {{ req.approved_at|date:"M j, Y" }}</small>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>You have no approved mentees yet.</p>
+{% endif %}

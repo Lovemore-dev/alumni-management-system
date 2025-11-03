@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+
+<h2>Request to Become a Mentor</h2>
+<p>We welcome experienced alumni to share their wisdom. Submit your interest below.</p>
+
+<form method="POST">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Submit Request</button>
+</form>

@@ -1,0 +1,92 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  /* Hover lift for cards */
+  .card:hover {
+    transform: translateY(-3px);
+    transition: transform 0.2s ease;
+  }
+
+  /* Consistent story image height */
+  .card-img-top {
+    height: 180px;
+    object-fit: cover;
+  }
+</style>
+
+<div class="container mt-4">
+    <h1 class="mb-4">Dashboard</h1>
+    <p class="lead">
+      Welcome back, {{ request.user.first_name|default:request.user.username }}!
+    </p>
+    <p><strong>Your role:</strong> {{ request.user.role }}</p>
+
+    <!-- Overview Cards -->
+    <div class="row text-center mb-4">
+        <!-- Events -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-primary">
+                <div class="card-body">
+                    <i class="bi bi-calendar-check fs-1 text-primary mb-2"></i>
+                    <h5 class="card-title">Events</h5>
+                    <h2 class="display-5">{{ events_count }}</h2>
+                    <a href="{% url 'events:list' %}" class="btn btn-outline-primary btn-sm">View Events</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-success">
+                <div class="card-body">
+                    <i class="bi bi-briefcase-fill fs-1 text-success mb-2"></i>
+                    <h5 class="card-title">Jobs</h5>
+                    <h2 class="display-5">{{ jobs_count }}</h2>
+                    <a href="{% url 'accounts:job_list' %}" class="btn btn-outline-success btn-sm">View Jobs</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stories -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-warning">
+                <div class="card-body">
+                    <i class="bi bi-book-half fs-1 text-warning mb-2"></i>
+                    <h5 class="card-title">Stories</h5>
+                    <h2 class="display-5">{{ latest_stories|length }}</h2>
+                    <a href="{% url 'stories:success_story_list' %}" class="btn btn-outline-warning btn-sm">View Stories</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest Stories Section -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Latest Stories</h4>
+      <a href="{% url 'stories:success_story_list' %}" class="btn btn-link">View All</a>
+    </div>
+
+    <div class="row">
+        {% for story in latest_stories %}
+        <div class="col-md-4">
+            <div class="card mb-3 shadow-sm">
+                {% if story.image_url %}
+                    <img src="{{ story.image_url }}" class="card-img-top" alt="{{ story.title }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ story.title }}</h5>
+                    <p class="card-text">{{ story.content|truncatewords:20 }}</p>
+                    <a href="{% url 'stories:story_detail' story.pk %}" class="btn btn-outline-warning btn-sm">Read more</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No stories available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

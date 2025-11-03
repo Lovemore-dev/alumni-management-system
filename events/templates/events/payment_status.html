@@ -1,0 +1,123 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body text-center">
+
+          <!-- Success -->
+          {% if payment.status == "paid" %}
+            <div class="text-success mb-3">
+              <i class="bi bi-check-circle-fill" style="font-size: 3rem;"></i>
+            </div>
+            <h2 class="mb-3">Payment Successful!</h2>
+            <p class="lead">Your ticket for <strong>{{ payment.ticket.event.title }}</strong> is confirmed.</p>
+            <p class="text-muted">Transaction ID: {{ payment.reference_id }}</p>
+
+            <a href="{% url 'events:download_ticket' payment.ticket.event.pk %}" class="btn btn-primary mt-3">
+              <i class="bi bi-ticket-perforated"></i> Download Ticket
+            </a>
+            <a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">Back to Events</a>
+
+            <!-- Toast trigger -->
+            <script>
+              document.addEventListener("DOMContentLoaded", function() {
+                showToast("success", "✅ Payment Successful", "Your ticket is ready to download.");
+              });
+            </script>
+
+          <!-- Pending -->
+          {% elif payment.status == "pending" %}
+            <div class="text-warning mb-3">
+              <i class="bi bi-hourglass-split" style="font-size: 3rem;"></i>
+            </div>
+            <h2 class="mb-3">Payment Pending</h2>
+            <p class="lead">We’re still waiting for confirmation from MTN MoMo.</p>
+            <p class="text-muted">Transaction ID: {{ payment.reference_id }}</p>
+
+            <!-- Progress bar -->
+            <div class="progress mt-4" style="height: 25px;">
+              <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-warning"
+                   role="progressbar" style="width: 0%">0%</div>
+            </div>
+            <p class="mt-2 text-muted">This page will refresh automatically.</p>
+
+            <a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">Back to Events</a>
+
+            <!-- Auto-refresh + progress animation -->
+            <script>
+              let progress = 0;
+              const bar = document.getElementById("progressBar");
+
+              function animateProgress() {
+                progress += 10;
+                if (progress > 100) progress = 0;
+                bar.style.width = progress + "%";
+                bar.textContent = progress + "%";
+              }
+
+              setInterval(animateProgress, 1000);
+
+              setTimeout(function() {
+                window.location.reload();
+              }, 10000);
+            </script>
+
+          <!-- Failed -->
+          {% else %}
+            <div class="text-danger mb-3">
+              <i class="bi bi-x-circle-fill" style="font-size: 3rem;"></i>
+            </div>
+            <h2 class="mb-3">Payment Failed</h2>
+            <p class="lead">Unfortunately, your payment could not be processed.</p>
+            {% if payment.reason %}
+              <p class="text-muted">Reason: {{ payment.reason }}</p>
+            {% endif %}
+
+            <a href="{% url 'events:join' payment.ticket.event.pk %}" class="btn btn-danger mt-3">
+              <i class="bi bi-credit-card"></i> Retry Payment
+            </a>
+            <a href="{% url 'events:list' %}" class="btn btn-outline-secondary mt-3">Back to Events</a>
+
+            <!-- Toast trigger -->
+            <script>
+              document.addEventListener("DOMContentLoaded", function() {
+                showToast("danger", "❌ Payment Failed", "Please try again.");
+              });
+            </script>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="statusToast" class="toast align-items-center text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastMessage">Status update</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast script -->
+<script>
+  function showToast(type, title, message) {
+    const toastEl = document.getElementById("statusToast");
+    const toastBody = document.getElementById("toastMessage");
+
+    // Change background color based on type
+    toastEl.className = "toast align-items-center border-0 text-bg-" + type;
+
+    toastBody.innerHTML = "<strong>" + title + "</strong><br>" + message;
+
+    const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+    toast.show();
+  }
+</script>
+{% endblock %}

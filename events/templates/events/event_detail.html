@@ -1,0 +1,120 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm mb-4">
+    {% if event.banner %}
+      <img src="{{ event.banner.url }}" class="card-img-top" alt="{{ event.title }}">
+    {% endif %}
+    <div class="card-body">
+      <h2 class="card-title mb-3">{{ event.title }}</h2>
+
+      <p class="text-muted mb-2">
+        📅 <strong>Date & Time:</strong> {{ event.start_time|date:"M d, Y H:i" }}
+        – {{ event.end_time|date:"M d, Y H:i" }}
+      </p>
+
+      {% if event.location %}
+        <p class="mb-2">📍 <strong>Location:</strong> {{ event.location }}</p>
+      {% endif %}
+
+      {% if event.organizer %}
+        <p class="mb-2">👤 <strong>Organizer:</strong> {{ event.organizer }}</p>
+      {% endif %}
+
+      <p class="mb-3">{{ event.description|linebreaks }}</p>
+
+      <p class="mb-3">
+        <strong>Capacity:</strong> {{ event.capacity }} |
+        <strong>Joined:</strong> {{ event.tickets.count }}
+        {% if event.spots_left %}
+          {% if event.spots_left <= 5 %}
+            <span class="text-danger fw-bold">
+              (Only {{ event.spots_left }} spot{% if event.spots_left != 1 %}s{% endif %} left!)
+            </span>
+          {% else %}
+            <span class="text-info">
+              ({{ event.spots_left }} spots left)
+            </span>
+          {% endif %}
+        {% endif %}
+      </p>
+
+      <!-- Actions -->
+      <div class="mt-3">
+        {% if user.is_authenticated %}
+          {% if event.pk in user_joined_event_ids %}
+            <button class="btn btn-secondary" disabled>Joined</button>
+            {% if event.is_paid %}
+              <a href="{% url 'events:download_ticket' event.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-ticket-perforated"></i> Download Ticket
+              </a>
+            {% endif %}
+          {% else %}
+            {% if event.capacity > 0 and event.tickets.count >= event.capacity %}
+              <span class="badge bg-danger">Sold Out</span>
+            {% elif not event.is_paid %}
+              <a href="{% url 'events:join' event.pk %}" class="btn btn-primary">Join Event</a>
+            {% else %}
+              {% if event.is_payment_open %}
+                <a href="{% url 'events:join' event.pk %}" class="btn btn-success">Buy Ticket</a>
+              {% else %}
+                <span class="text-muted">
+                  Ticket sales closed
+                  {% if event.payment_deadline %}
+                    (closed on {{ event.payment_deadline|date:"M d, Y H:i" }})
+                  {% endif %}
+                </span>
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}?next={% url 'events:join' event.pk %}" class="btn btn-outline-primary">
+            Log in to Join
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Events -->
+  {% if related_events %}
+    <div class="mt-5">
+      <h3 class="mb-4">Related Events</h3>
+      <div class="row">
+        {% for related in related_events %}
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+              {% if related.banner %}
+                <img src="{{ related.banner.url }}" class="card-img-top" alt="{{ related.title }}">
+              {% endif %}
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">
+                  <a href="{% url 'events:detail' related.pk %}" class="text-decoration-none">
+                    {{ related.title }}
+                  </a>
+                </h5>
+                <p class="card-text text-muted mb-1">
+                  📅 {{ related.start_time|date:"M d, Y H:i" }}
+                </p>
+                {% if related.location %}
+                  <p class="card-text mb-2">📍 {{ related.location }}</p>
+                {% endif %}
+                <a href="{% url 'events:detail' related.pk %}" class="btn btn-outline-primary mt-auto">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'events:list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Events
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "accounts/base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Job Header -->
+  <div class="card shadow-sm mb-4 border-0">
+    <div class="card-body bg-light">
+      <h2 class="card-title mb-3">
+        <i class="bi bi-briefcase-fill text-success"></i> {{ job.title }}
+      </h2>
+      <p class="card-text">{{ job.description|linebreaks }}</p>
+
+      <ul class="list-unstyled mt-3">
+        <li><strong>🏢 Company:</strong> {{ job.company }}</li>
+        <li><strong>📍 Location:</strong> {{ job.location }}</li>
+        <li><strong>📂 Category:</strong> {{ job.category.name }}</li>
+        <li><strong>📌 Type:</strong>
+          {% if job.job_type == 'internal' %}
+            Within University
+          {% else %}
+            Outside University
+          {% endif %}
+        </li>
+        {% if job.application_deadline %}
+          <li>
+            <strong>⏰ Deadline:</strong>
+            <span class="badge bg-danger text-white">
+              {{ job.application_deadline|date:"M d, Y" }}
+            </span>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Application Actions -->
+  <div class="mb-4">
+    {% if job.status == 'closed' or job.application_deadline and job.application_deadline < today %}
+      <div class="alert alert-secondary">Applications are currently closed for this job.</div>
+
+    {% elif job.job_type == 'internal' %}
+      {% if user.is_authenticated %}
+        {% if not has_applied %}
+          <a href="{% url 'accounts:job_apply' job.pk %}" class="btn btn-success">
+            <i class="bi bi-send"></i> Apply Now
+          </a>
+        {% else %}
+          <p class="text-muted">✅ You have already applied for this job.</p>
+
+          {% if user_application %}
+            <div class="card mt-3 shadow-sm">
+              <div class="card-header fw-semibold">
+                Your Application (submitted {{ user_application.applied_at|date:"M d, Y" }})
+              </div>
+              <div class="card-body">
+                <p><strong>Status:</strong>
+                  {% if user_application.status == 'applied' %}
+                    <span class="badge bg-secondary">Application received</span>
+                  {% elif user_application.status == 'reviewed' %}
+                    <span class="badge bg-info text-dark">Reviewed</span>
+                  {% elif user_application.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% elif user_application.status == 'offered' %}
+                    <span class="badge bg-warning text-dark">Offer extended</span>
+                  {% elif user_application.status == 'hired' %}
+                    <span class="badge bg-success">Hired</span>
+                  {% endif %}
+                </p>
+
+                {% if user_application.feedback %}
+                  <p><strong>Feedback:</strong> {{ user_application.feedback }}</p>
+                {% endif %}
+
+                <p><strong>Cover Letter:</strong></p>
+                <p>{{ user_application.cover_letter|linebreaks }}</p>
+
+                {% if user_application.resume %}
+                  <p><a href="{{ user_application.resume.url }}" target="_blank">📄 View Resume</a></p>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={% url 'accounts:job_apply' job.pk %}" class="btn btn-primary">
+          Log in to Apply
+        </a>
+      {% endif %}
+
+    {% elif job.job_type == 'external' and job.external_url %}
+      <a href="{{ job.external_url }}" target="_blank" rel="noopener" class="btn btn-primary">
+        <i class="bi bi-box-arrow-up-right"></i> Apply on Company Website
+      </a>
+    {% else %}
+      <div class="alert alert-secondary">Applications are currently closed for this job.</div>
+    {% endif %}
+  </div>
+
+  <!-- Back to Jobs Button -->
+  <div class="text-center mt-4 mb-5">
+    <a href="{% url 'accounts:job_list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Jobs
+    </a>
+  </div>
+
+  <!-- Related Jobs Section -->
+  {% if related_jobs %}
+    <div class="mt-5">
+      <h3 class="mb-4">Related Jobs</h3>
+      <div class="row">
+        {% for related in related_jobs %}
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm border-0">
+              <div class="card-body d-flex flex-column bg-light">
+                <h5 class="card-title">
+                  <i class="bi bi-briefcase text-success"></i> {{ related.title }}
+                </h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ related.company }}</h6>
+                <p class="card-text mb-1"><strong>Category:</strong> {{ related.category.name }}</p>
+                <p class="card-text mb-3"><strong>Location:</strong> {{ related.location }}</p>
+              </div>
+              <div class="card-footer text-end">
+                <a href="{% url 'accounts:job_detail' related.pk %}" class="btn btn-sm btn-outline-primary">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="col-12">
+            <p class="text-muted">No related jobs available at the moment.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

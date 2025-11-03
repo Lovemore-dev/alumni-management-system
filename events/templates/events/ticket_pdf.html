@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body{ font-family: sans-serif; margin: 30px;}
+        .header { text-align:center; }
+        .qr { float: right; width: 120px; }
+        .details { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ ticket.event.title }}</h1>
+        <p>
+            {{ ticket.event.start_time|date:"M d, Y H:i" }}
+            &ndash;
+            {{ ticket.event.end_time|date:"M d, Y H:i" }}
+        </p>
+    </div>
+
+    <img src="data:image/png;base64,{{ qr_data }}" alt="Ticket QR code"/>
+    
+    <div class="details">
+        <p><strong>Attendee:</strong>{{ ticket.user.username }}</p>
+        <p><strong>Location:</strong>{{ ticket.event.location }}</p>
+        <p><strong>Ticket ID:</strong>{{ ticket.id }}</p>
+    </div>
+</body>
+</html>

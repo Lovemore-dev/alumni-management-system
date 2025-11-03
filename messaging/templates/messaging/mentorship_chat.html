@@ -1,0 +1,77 @@
+{% extends "accounts/base.html" %}
+{% block title %}Mentorship Chat{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm">
+    <!-- Header -->
+    <div class="card-header bg-primary text-white d-flex align-items-center">
+      <i class="bi bi-chat-dots me-2"></i>
+      <h5 class="mb-0">
+        Chat with 
+        {% if user == mentor_request.mentor.user %}
+          {{ mentor_request.student.get_full_name|default:mentor_request.student.username }}
+        {% else %}
+          {{ mentor_request.mentor.user.get_full_name|default:mentor_request.mentor.user.username }}
+        {% endif %}
+      </h5>
+    </div>
+
+    <!-- Messages (empty, JS will fill) -->
+    <div id="chat-box" class="card-body" style="height:400px; overflow-y:auto; background:#f8f9fa;">
+      <p class="text-muted">Loading messages...</p>
+    </div>
+
+    <!-- Input -->
+    <div class="card-footer">
+      <form method="post" class="d-flex align-items-center">
+        {% csrf_token %}
+        <input type="text" name="content" class="form-control rounded-pill me-2" 
+               placeholder="Type your message..." required>
+        <button type="submit" class="btn btn-primary rounded-circle">
+          <i class="bi bi-send"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const chatBox = document.getElementById("chat-box");
+
+  function loadMessages() {
+    fetch("{% url 'messaging:fetch_messages' mentor_request.id %}")
+      .then(res => res.json())
+      .then(data => {
+        chatBox.innerHTML = "";
+        data.messages.forEach(msg => {
+          const wrapper = document.createElement("div");
+          wrapper.classList.add("d-flex", "mb-3");
+          wrapper.classList.add(msg.is_self ? "justify-content-end" : "justify-content-start");
+
+          wrapper.innerHTML = `
+            <div class="px-3 py-2 rounded shadow-sm ${msg.is_self ? 'bg-primary text-white' : 'bg-light'}" style="max-width:70%;">
+              <div>${msg.content}</div>
+              <div class="mt-1 text-end">
+                <small class="text-muted ${msg.is_self ? 'text-white-50' : ''}">
+                  ${msg.sender}, ${msg.timestamp}
+                </small>
+              </div>
+            </div>
+          `;
+          chatBox.appendChild(wrapper);
+        });
+        chatBox.scrollTop = chatBox.scrollHeight;
+      })
+      .catch(err => console.error("Error fetching messages:", err));
+  }
+
+  // Load immediately and poll every 3s
+  loadMessages();
+  setInterval(loadMessages, 3000);
+});
+</script>
+{% endblock %}

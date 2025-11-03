@@ -1,0 +1,10 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<h2>Payment Failed</h2>
+<p>Unfortunately, your payment could not be processed.</p>
+<p><strong>Reference:</strong> {{ payment.reference_id }}</p>
+{% if payment.reason %}
+<p><strong>Reason:</strong> {{ payment.reason }}</p>
+{% endif %}
+<a href="{% url 'donate' %}">Try again</a>
+{% endblock %}

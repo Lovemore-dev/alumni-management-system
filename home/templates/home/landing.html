@@ -1,0 +1,182 @@
+{% load static %}
+<link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  /* Hero background */
+  .hero {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 5rem 1rem;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+  }
+
+  /* Feature cards */
+  .feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 0.75rem;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  /* CTA section */
+  .cta {
+    background: linear-gradient(135deg, #0d6efd, #6610f2);
+  }
+
+  /* Footer links */
+  footer a {
+    transition: color 0.2s ease;
+  }
+  footer a:hover {
+    color: #0d6efd;
+    text-decoration: underline;
+  }
+</style>
+
+{% block title %}
+<!-- Header -->
+<header class="d-flex justify-content-between align-items-center p-3 bg-white shadow-sm">
+  <div class="d-flex align-items-center">
+    <img src="/media/OIP.webp" alt="Kumi University logo" width="50" height="50" class="me-2">
+    <h1 class="h4 fw-bold mb-0">
+      <a class="navbar-brand text-dark" href="{% url 'accounts:dashboard' %}">Kumi Alumni</a>
+    </h1>
+  </div>
+  <div>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-lg me-2">Login</a>
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Register</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="fw-bold text-secondary mb-3">Connect. Grow. Give Back.</h1>
+    <p class="lead mb-4">
+      Join the Kumi University Alumni Network – where graduates connect, current students find mentors,
+      and our community thrives together.
+    </p>
+    <div class="d-flex gap-3 justify-content-center">
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-person-plus"></i> Join as Alumni
+      </a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg">
+        <i class="bi bi-mortarboard"></i> I'm a Current Student
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="About" class="py-5 bg-white">
+  <div class="container">
+    <h2 class="text-center mb-5 fw-bold text-secondary">What Our Platform Offers</h2>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-people-fill fs-1 text-primary"></i>
+          <h5 class="mt-3 fw-semibold">Alumni Network</h5>
+          <p>Connect with fellow graduates across different years and programs.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-chat-dots-fill fs-1 text-success"></i>
+          <h5 class="mt-3 fw-semibold">Mentorship Program</h5>
+          <p>Get guidance from experienced alumni or mentor current students.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-briefcase-fill fs-1 text-warning"></i>
+          <h5 class="mt-3 fw-semibold">Job Board</h5>
+          <p>Post and discover career opportunities within our network.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-calendar-event-fill fs-1 text-info"></i>
+          <h5 class="mt-3 fw-semibold">Events &amp; Reunions</h5>
+          <p>Stay updated on alumni events and purchase tickets easily.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-heart-fill fs-1 text-danger"></i>
+          <h5 class="mt-3 fw-semibold">Give Back</h5>
+          <p>Support current students and university programs through donations.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 border feature-card h-100">
+          <i class="bi bi-mortarboard-fill fs-1 text-secondary"></i>
+          <h5 class="mt-3 fw-semibold">Success Stories</h5>
+          <p>Share your journey and inspire the next generation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Join CTA -->
+<section class="cta text-white text-center py-5">
+  <div class="container">
+    <h2 class="mb-3 fw-bold">Ready to Join Our Community?</h2>
+    <p class="mb-4">
+      Whether you're an alumnus looking to reconnect or a current student seeking guidance, we're here to help you succeed.
+    </p>
+    <a href="{% url 'accounts:register' %}" class="btn btn-light btn-lg text-dark">
+      <i class="bi bi-arrow-right-circle"></i> Get Started Today
+    </a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3 mb-4">
+        <h5 class="d-flex align-items-center mb-2">
+          <i class="bi bi-mortarboard-fill me-2"></i> KumiUni Alumni
+        </h5>
+        <p>Connecting Kumi University graduates worldwide.</p>
+      </div>
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase">Quick Links</h6>
+        <ul class="list-unstyled">
+          <li><a class="text-white text-decoration-none" href="#">About Us</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Contact</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase">For Alumni</h6>
+        <ul class="list-unstyled">
+          <li><a class="text-white text-decoration-none" href="#">Job Board</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Events</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Mentorship</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase">For Students</h6>
+        <ul class="list-unstyled">
+          <li><a class="text-white text-decoration-none" href="#">Find a Mentor</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Career Resources</a></li>
+          <li><a class="text-white text-decoration-none" href="#">Scholarships</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <small>&copy; {{ now|date:"Y" }} Kumi University Alumni Network. All rights reserved.</small>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>

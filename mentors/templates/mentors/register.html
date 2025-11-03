@@ -1,0 +1,147 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Register as a Mentor{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="card-title mb-4 text-center">🌟 Mentor Registration</h2>
+          <p class="text-muted text-center">
+            Share your expertise and support the next generation of alumni.
+          </p>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <!-- Bio -->
+            <div class="mb-3">
+              {{ form.bio.label_tag }} {{ form.bio }}
+              {% for error in form.bio.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Expertise checkboxes -->
+            <div class="mb-3">
+              <label class="form-label">Expertise Areas</label>
+              <div id="expertise_container">
+                {{ form.expertise }}
+              </div>
+              {% for error in form.expertise.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <!-- Add new expertise dynamically -->
+            <div class="mb-3">
+              <label for="new_expertise_input" class="form-label">Add New Expertise</label>
+              <div class="input-group">
+                <input type="text" id="new_expertise_input" class="form-control" placeholder="e.g. Data Science">
+                <button type="button" id="add_expertise_btn" class="btn btn-outline-primary">+ Add</button>
+              </div>
+              <div id="expertise_feedback" class="small mt-1 text-muted"></div>
+            </div>
+
+            <!-- Availability -->
+            <div class="mb-3">
+              {{ form.available.label_tag }} {{ form.available }}
+              {% for error in form.available.errors %}
+                <div class="text-danger small">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-person-plus"></i> Save Profile
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Get CSRF token from cookie
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + "=")) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+const csrftoken = getCookie("csrftoken");
+
+document.addEventListener("DOMContentLoaded", function() {
+  const addBtn = document.getElementById("add_expertise_btn");
+  const input = document.getElementById("new_expertise_input");
+  const container = document.getElementById("id_expertise");
+  const feedback = document.getElementById("expertise_feedback");
+
+  addBtn.addEventListener("click", function() {
+    const name = input.value.trim();
+    if (!name) {
+      feedback.innerText = "Please enter an expertise name.";
+      return;
+    }
+
+    fetch("{% url 'mentors:add_expertise' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: "name=" + encodeURIComponent(name)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.id) {
+        // Create wrapper div
+        const wrapper = document.createElement("div");
+        wrapper.classList.add("form-check", "d-flex", "align-items-center", "mt-1");
+        wrapper.setAttribute("data-exp-id", data.id);
+
+        // Checkbox + label
+        wrapper.innerHTML = `
+          <input class="form-check-input me-2" type="checkbox" name="expertise" value="${data.id}" id="exp_${data.id}" checked>
+          <label class="form-check-label me-2" for="exp_${data.id}">${data.name}</label>
+          <button type="button" class="btn btn-sm btn-outline-danger remove-exp-btn">✖</button>
+        `;
+
+        // Append to container
+        container.appendChild(wrapper);
+
+        // Attach remove handler
+        wrapper.querySelector(".remove-exp-btn").addEventListener("click", function() {
+          wrapper.remove();
+          feedback.innerText = `"${data.name}" removed.`;
+        });
+
+        feedback.innerText = `"${data.name}" added!`;
+        input.value = "";
+      } else {
+        feedback.innerText = "Error adding expertise.";
+      }
+    })
+    .catch(err => {
+      feedback.innerText = "Network error.";
+      console.error(err);
+    });
+  });
+});
+</script>
+{% endblock %}

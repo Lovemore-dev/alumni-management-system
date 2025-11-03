@@ -1,0 +1,75 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% block title %}Share Your Success Story{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+          <i class="bi bi-award me-2 fs-4"></i>
+          <h4 class="mb-0">Share Your Success Story</h4>
+        </div>
+        <div class="card-body bg-light">
+          <form method="post" novalidate class="needs-validation">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <!-- Title -->
+            <div class="mb-3">
+              <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Title</label>
+              {{ form.title }}
+              <div class="form-text text-muted">Give your story a short, catchy title.</div>
+              {% if form.title.errors %}
+                <div class="text-danger small">{{ form.title.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Summary -->
+            <div class="mb-3">
+              <label for="{{ form.summary.id_for_label }}" class="form-label fw-semibold">
+                Summary <small class="text-muted">(optional)</small>
+              </label>
+              {{ form.summary }}
+              <div class="form-text text-muted">A short overview of your story (1–2 sentences).</div>
+              {% if form.summary.errors %}
+                <div class="text-danger small">{{ form.summary.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Body -->
+            <div class="mb-3">
+              <label for="{{ form.body.id_for_label }}" class="form-label fw-semibold">Your Story</label>
+              {{ form.body }}
+              <div class="form-text text-muted">Write your full story here. Be authentic and inspiring!</div>
+              {% if form.body.errors %}
+                <div class="text-danger small">{{ form.body.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Image URL -->
+            <div class="mb-3">
+              <label for="{{ form.image_url.id_for_label }}" class="form-label fw-semibold">
+                Image URL <small class="text-muted">(optional)</small>
+              </label>
+              {{ form.image_url }}
+              <div class="form-text text-muted">Paste a link to an image that represents your story.</div>
+              {% if form.image_url.errors %}
+                <div class="text-danger small">{{ form.image_url.errors }}</div>
+              {% endif %}
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                <i class="bi bi-send"></i> Submit Story
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

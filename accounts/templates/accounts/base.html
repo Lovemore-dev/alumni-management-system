@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}Kumi Alumni System{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+      /* Hover-to-open dropdown for large screens */
+      @media (min-width: 992px) {
+        .navbar .dropdown:hover .dropdown-menu {
+          display: block;
+          margin-top: 0;
+        }
+      }
+
+      /* Active link styling */
+      .navbar-nav .nav-link.active {
+        font-weight: 600;
+        color: #0d6efd !important;
+      }
+
+      /* Fade-in animation */
+      .fade-in {
+        opacity: 0;
+        transform: translateY(15px);
+        animation: fadeInUp 0.8s ease forwards;
+      }
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Profile image hover effect */
+      .profile-pic {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .profile-pic:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Footer link hover */
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      /* Cloud bubble style for messages */
+.message-bubble {
+  display: inline-block;
+  max-width: 80%;
+  padding: 12px 18px;
+  margin: 8px 0;
+  border-radius: 20px;
+  position: relative;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Tail of the bubble */
+.message-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 20px;
+  border-width: 8px 8px 0;
+  border-style: solid;
+  border-color: inherit transparent transparent transparent;
+}
+
+/* Success, error, info variations */
+.alert-success.message-bubble {
+  background: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #badbcc;
+}
+.alert-success.message-bubble::after {
+  border-top-color: #d1e7dd;
+}
+
+.alert-danger.message-bubble {
+  background: #f8d7da;
+  color: #842029;
+  border: 1px solid #f5c2c7;
+}
+.alert-danger.message-bubble::after {
+  border-top-color: #f8d7da;
+}
+
+.alert-info.message-bubble {
+  background: #cff4fc;
+  color: #055160;
+  border: 1px solid #b6effb;
+}
+.alert-info.message-bubble::after {
+  border-top-color: #cff4fc;
+}
+
+.alert-warning.message-bubble {
+  background: #fff3cd;
+  color: #664d03;
+  border: 1px solid #ffecb5;
+}
+.alert-warning.message-bubble::after {
+  border-top-color: #fff3cd;
+}
+
+    </style>
+  </head>
+
+  <body class="d-flex flex-column min-vh-100">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold text-primary" href="{% url 'accounts:dashboard' %}">
+          <i class="bi bi-mortarboard-fill me-1"></i> Kumi Alumni
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+          aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <!-- Left links -->
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'my_profile' %}active{% endif %}" href="{% url 'accounts:my_profile' %}">Profile</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'job_list' %}active{% endif %}" href="{% url 'accounts:job_list' %}">Jobs</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'list' and request.resolver_match.app_name == 'events' %}active{% endif %}" href="{% url 'events:list' %}">Events</a></li>
+
+            <!-- Mentorship -->
+            {% if request.user.is_authenticated and request.user.mentorprofile %}
+              <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'mentorship_page' %}active{% endif %}" href="{% url 'mentors:mentorship_page' %}">Mentorship</a></li>
+              <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'mentor_dashboard' %}active{% endif %}" href="{% url 'mentors:mentor_dashboard' %}">Mentor Dashboard</a></li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'mentors:index' %}">Mentorship</a></li>
+              {% if request.user.is_authenticated and request.user.userprofile and request.user.userprofile.can_be_mentor %}
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'mentors:register' %}">Become a Mentor</a></li>
+              {% endif %}
+            {% endif %}
+
+            <!-- Stories dropdown -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name in 'success_story_list submit_success_story' %}active{% endif %}" href="#" id="storiesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Stories
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="storiesDropdown">
+                <li><a class="dropdown-item {% if request.resolver_match.url_name == 'success_story_list' %}active{% endif %}" href="{% url 'stories:success_story_list' %}">View Success Stories</a></li>
+                {% if request.user.is_authenticated %}
+                  <li><a class="dropdown-item {% if request.resolver_match.url_name == 'submit_success_story' %}active{% endif %}" href="{% url 'stories:submit_success_story' %}">Share Your Story</a></li>
+                {% endif %}
+              </ul>
+            </li>
+          </ul>
+
+          <!-- Right links -->
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link position-relative {% if request.resolver_match.url_name == 'inbox' %}active{% endif %}" href="{% url 'messaging:inbox' %}">
+                💬 Messages
+                {% if unread_count > 0 %}
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    {{ unread_count }}
+                    <span class="visually-hidden">unread messages</span>
+                  </span>
+                {% endif %}
+              </a>
+            </li>
+            {% if request.user.is_authenticated %}
+              <li class="nav-item">
+                <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn nav-link border-0 bg-transparent p-0">Logout</button>
+                </form>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Global messages -->
+    {% if messages %}
+      <div class="container mt-3">
+        {% for msg in messages %}
+          <div class="messages-bubble alert-{{ msg.tags }}">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Main content -->
+    <main class="container mt-4 flex-fill">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5 mt-auto">
+      <div class="container">
+        <div class="row text-center text-md-start">
+          <!-- Column 1: Brand -->
+          <div class="col-md-3 mb-4">
+            <h5 class="d-flex align-items-center mb-2">
+              <i class="bi bi-mortarboard-fill me-2"></i> KumiUni Alumni
+            </h5>
+            <p class="mb-0">Connecting Kumi University graduates worldwide.</p>
+          </div>
+
+          <!-- Column 2: Quick Links -->
+          <div class="col-md-3 mb-4">
+            <h6 class="text-uppercase">Quick Links</h6>
+            <ul class="list-unstyled">
+              <li><a href="{% url 'home:landing' %}#About" class="text-white text-decoration-none">About Us</a></li>
+              <li><a href="{% url 'home:landing' %}#Contact" class="text-white text-decoration-none">Contact</a></li>
+              <li><a href="{% url 'home:landing' %}#Privacy" class="text-white text-decoration-none">Privacy Policy</a></li>
+            </ul>
+          </div>
+
+<!-- Column 3: For Alumni --> 
+ <div class="col-md-3 mb-4"> 
+  <h6 class="text-uppercase">For Alumni</h6> 
+  <ul class="list-unstyled"> 
+    <li><a href="{% url 'accounts:job_list' %}" class="text-white text-decoration-none">Job Board</a></li> 
+    <li><a href="{% url 'events:list' %}" class="text-white text-decoration-none">Events</a></li> 
+    <li><a href="{% url 'mentors:index' %}" class="text-white text-decoration-none">Mentorship</a></li> 
+  </ul> 
+</div> 
+<!-- Column 4: For Students --> 
+ <div class="col-md-3 mb-4"> 
+  <h6 class="text-uppercase">For Students</h6> 
+  <ul class="list-unstyled"> 
+    <li><a href="{% url 'mentors:index' %}" class="text-white text-decoration-none">Find a Mentor</a></li> 
+    <li><a href="{% url 'accounts:job_list' %}" class="text-white text-decoration-none">Career Resources</a></li> 
+    <li><a href="{% url 'accounts:job_list' %}" class="text-white text-decoration-none">Scholarships</a></li> 
+  </ul> 
+</div> 
+</div> 
+<div class="text-center mt-3"> <small>&copy; {{ now|date:"Y" }} Kumi University Alumni Network. All rights reserved.</small> 
+</div> 
+</div> 
+</footer> 
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script> 
+{% block extra_js %}{% endblock %} 
+</body> 
+ </html>

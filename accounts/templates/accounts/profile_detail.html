@@ -1,0 +1,80 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+<style>
+/* Fade-in animation */
+.fade-in {
+  opacity: 0;
+  transform: translateY(15px);
+  animation: fadeInUp 0.8s ease forwards;
+}
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Profile image hover effect */
+.profile-pic {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.profile-pic:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+</style>
+
+<div class="container py-4">
+  <h2 class="mb-4 fade-in">Profile for {{ profile.user.username }}</h2>
+
+  <div class="row align-items-center">
+    <!-- Profile Image -->
+    <div class="col-md-4 text-center mb-3 fade-in" style="animation-delay: 0.1s;">
+      {% if profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}"
+             alt="Profile Image for {{ profile.user.username }}"
+             class="img-fluid rounded-circle border shadow-sm profile-pic"
+             style="max-width: 200px; height: 200px; object-fit: cover;">
+      {% else %}
+        <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center border shadow-sm"
+             style="width: 200px; height: 200px;">
+          <span class="fs-1">{{ profile.user.username|slice:":1" }}</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Profile Info -->
+    <div class="col-md-8 fade-in" style="animation-delay: 0.3s;">
+      <p><strong>First Name:</strong> {{ profile.user.first_name }}</p>
+      <p><strong>Last Name:</strong> {{ profile.user.last_name }}</p>
+      <p><strong>Email:</strong> {{ profile.user.email }}</p>
+      <p><strong>Username:</strong> {{ profile.user.username }}</p>
+      <p><strong>Role:</strong>
+  {% if profile.user.role == profile.user.STUDENT %}
+    Student
+  {% elif profile.user.role == profile.user.ALUMNI %}
+    Alumnus
+  {% else %}
+    {{ profile.user.role }}
+  {% endif %}
+</p>
+
+      {% if profile.user.role == profile.user.STUDENT %}
+        <p><strong>Enrollment Year:</strong> {{ profile.enrollment_year }}</p>
+        <p><strong>Program:</strong> {{ profile.program }}</p>
+      {% else %}
+        <p><strong>Graduation Year:</strong> {{ profile.graduation_year }}</p>
+        <p><strong>Program:</strong> {{ profile.program }}</p>
+      {% endif %}
+
+      {% if request.user == profile.user %}
+        {% if request.user.role == request.user.STUDENT %}
+          <a href="{% url 'accounts:edit_student_profile' %}" class="btn btn-primary mt-3">Edit Profile</a>
+        {% else %}
+          <a href="{% url 'accounts:edit_alumni_profile' %}" class="btn btn-primary mt-3">Edit Profile</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

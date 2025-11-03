@@ -1,0 +1,41 @@
+{% extends "accounts/base.html" %}
+{% block title %}Mentorship Inbox{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>📥 Mentorship Chats</h2>
+
+  {% for req in mentorships %}
+    <div class="mb-4 p-3 border rounded shadow-sm">
+      <p class="mb-1">
+        With:
+        {% if user == req.mentor.user %}
+          {{ req.student.get_full_name|default:req.student.username }}
+        {% else %}
+          {{ req.mentor.user.get_full_name|default:req.mentor.user.username }}
+        {% endif %}
+        <a class="btn btn-sm btn-primary ms-2" href="{% url 'messaging:mentorship_chat' req.id %}">
+          <i class="bi bi-chat-dots"></i> Open Chat
+        </a>
+      </p>
+
+      <ul class="list-unstyled small mb-0">
+        {% with msgs=messages_by_request|get_item:req.id %}
+          {% if msgs %}
+            <li>
+              <strong>{{ msgs.last.sender.get_full_name|default:msgs.last.sender.username }}:</strong>
+              {{ msgs.last.content|truncatechars:50 }}
+            </li>
+          {% else %}
+            <li class="text-muted">No messages yet.</li>
+          {% endif %}
+        {% endwith %}
+      </ul>
+    </div>
+  {% empty %}
+    <div class="alert alert-secondary">
+      <i class="bi bi-envelope-open"></i> No mentorship chats yet.
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

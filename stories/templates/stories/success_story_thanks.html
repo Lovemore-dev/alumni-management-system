@@ -1,0 +1,12 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}Thank You{% endblock %}
+
+{% block content %}
+  <div class="container mt-4">
+    <h2>Thank you for sharing your story!</h2>
+    <p>Your success story has been submitted successfully. We appreciate your contribution.</p>
+
+    <a href="{% url 'stories:success_story_list' %}" class="btn btn-primary mt-3">Back to Stories</a>
+  </div>
+{% endblock %}

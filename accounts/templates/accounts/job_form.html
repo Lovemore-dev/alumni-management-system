@@ -1,0 +1,126 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+{% comment %}  {% endcomment %}
+{% if form.errors %}
+  <div class="alert alert-danger">
+    {{ form.errors }}
+  </div>
+{% endif %}
+{% comment %}  {% endcomment %}
+<div class="container mt-4">
+  <h1 class="mb-3">Post a New Job</h1>
+  <p><strong>Creating as:</strong> {{ request.user.get_full_name|default:request.user.username }}</p>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <!-- Title -->
+        <div class="mb-3">
+          <label for="{{ form.title.id_for_label }}" class="form-label">Job Title</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-briefcase"></i></span>
+            {{ form.title|add_class:"form-control"|attr:"placeholder:Enter job title" }}
+          </div>
+          {% for error in form.title.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Company -->
+        <div class="mb-3">
+          <label for="{{ form.company.id_for_label }}" class="form-label">Company</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-building"></i></span>
+            {{ form.company|add_class:"form-control"|attr:"placeholder:Enter company name" }}
+          </div>
+          {% for error in form.company.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Location -->
+        <div class="mb-3">
+          <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            {{ form.location|add_class:"form-control"|attr:"placeholder:Enter job location" }}
+          </div>
+          {% for error in form.location.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <!-- Category -->
+        <div class="mb-3">
+          <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-tags"></i></span>
+            {{ form.category|add_class:"form-select" }}
+          </div>
+        </div>
+
+        <!-- Job Type -->
+        <div class="mb-3">
+          <label for="{{ form.job_type.id_for_label }}" class="form-label">Job Type</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-diagram-3"></i></span>
+            {{ form.job_type|add_class:"form-select" }}
+          </div>
+        </div>
+
+        <!-- Application Deadline -->
+        <div class="mb-3">
+          <label for="{{ form.application_deadline.id_for_label }}" class="form-label">Application Deadline</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+            {{ form.application_deadline|add_class:"form-control"|attr:"placeholder:YYYY-MM-DD" }}
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+          <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-file-text"></i></span>
+            {{ form.description|add_class:"form-control"|attr:"placeholder:Describe the role, responsibilities, and requirements" }}
+          </div>
+        </div>
+
+        <!-- External URL -->
+        <div class="mb-3">
+          <label for="{{ form.external_url.id_for_label }}" class="form-label">External Application Link</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+            {{ form.external_url|add_class:"form-control"|attr:"placeholder:https://company.com/careers" }}
+          </div>
+        </div>
+
+        <div class="mb-3">
+  <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+  {{ form.status }}
+  {% for error in form.status.errors %}
+    <div class="text-danger small">{{ error }}</div>
+  {% endfor %}
+</div>
+
+
+        <!-- Submit -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{% url 'accounts:job_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-save"></i> Save Job
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
